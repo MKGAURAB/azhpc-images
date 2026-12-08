@@ -251,6 +251,16 @@ function sku_network_mode {
     fi
 }
 
+# VR200 pinned-stack branches apply to the 1P VM image and to 3P bare metal;
+# both resolve the same ubuntu26.04 nvidia_vr200 pins from versions.json.
+function is_vr200_pinned_stack {
+    [[ "${DISTRIBUTION:-}" == "ubuntu26.04" && "${SKU:-}" == "VR200" ]] || return 1
+    case "${TARGET_NODE_TYPE:-azure_vm_regular}" in
+        azure_vm_*|baremetal_3p) return 0 ;;
+    esac
+    return 1
+}
+
 # Whether this SKU uses UCX as its MPI transport layer.
 # Backward-compatible: only "no_rdma" (NCv6) disables UCX.
 function sku_uses_ucx {

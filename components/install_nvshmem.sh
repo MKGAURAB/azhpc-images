@@ -8,9 +8,7 @@ cuda_metadata=$(get_component_config "cuda")
 CUDA_DRIVER_VERSION=$(jq -r '.driver.version' <<< $cuda_metadata)
 CUDA_MAJOR_VERSION=$(echo $CUDA_DRIVER_VERSION | cut -d. -f1)
 
-if [[ "$DISTRIBUTION" == "ubuntu26.04" &&
-      "$SKU" == "VR200" &&
-      "${TARGET_NODE_TYPE:-azure_vm_regular}" == azure_vm_* ]]; then
+if is_vr200_pinned_stack; then
     nvshmem_metadata=$(get_component_config "nvshmem")
     NVSHMEM_VERSION=$(jq -r '.version' <<< "$nvshmem_metadata")
     NVSHMEM_SHA256=$(jq -r '.sha256' <<< "$nvshmem_metadata")

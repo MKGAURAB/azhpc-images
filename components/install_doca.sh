@@ -202,9 +202,7 @@ Pin-Priority: -1
 PIN
 
     apt-get update
-    if [[ "$DISTRIBUTION" != "ubuntu26.04" ||
-          "$SKU" != "VR200" ||
-          "${TARGET_NODE_TYPE:-azure_vm_regular}" != azure_vm_* ]]; then
+    if ! is_vr200_pinned_stack; then
         install_hpcx_doca_ofed_deps_apt_marker
     fi
     apt-get -y install doca-ofed

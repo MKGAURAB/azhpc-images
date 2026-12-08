@@ -11,7 +11,7 @@ fi
 # Install Moby Engine and CLI
 if [[ $DISTRIBUTION == *"ubuntu"* ]]; then
     if [[ $DISTRIBUTION == "ubuntu26.04" ]]; then
-        if [[ "${SKU}" == "VR200" && "${TARGET_NODE_TYPE:-azure_vm_regular}" == azure_vm_* ]]; then
+        if is_vr200_pinned_stack; then
             moby_metadata=$(get_component_config "moby")
             MOBY_VERSION=$(jq -r '.version' <<< "$moby_metadata")
             moby_engine_version=$(apt-cache policy moby-engine | awk -v version="${MOBY_VERSION}-" '$1 ~ "^" version {print $1; exit}')
