@@ -14,12 +14,37 @@ if [[ $DISTRIBUTION == *"ubuntu"* ]]; then
         if is_vr200_pinned_stack; then
             moby_metadata=$(get_component_config "moby")
             MOBY_VERSION=$(jq -r '.version' <<< "$moby_metadata")
-            moby_engine_version=$(apt-cache policy moby-engine | awk -v version="${MOBY_VERSION}-" '$1 ~ "^" version {print $1; exit}')
-            moby_cli_version=$(apt-cache policy moby-cli | awk -v version="${MOBY_VERSION}-" '$1 ~ "^" version {print $1; exit}')
-            apt-get install -y \
-                "moby-engine=${moby_engine_version}" \
-                "moby-cli=${moby_cli_version}" \
-                moby-buildx
+            MOBY_SOURCE=$(jq -r '.source // empty' <<< "$moby_metadata")
+            if [[ "$MOBY_SOURCE" == "docker_ce" ]]; then
+                # Same Moby engine release, built and published by Docker's
+                # public APT repository rather than PMC.
+                DOCKER_PACKAGE_VERSION=$(jq -r '.package_version' <<< "$moby_metadata")
+                if ! apt_repos_preconfigured; then
+                    DOCKER_REPO_URL=$(jq -r '.repo_url' <<< "$moby_metadata")
+                    DOCKER_GPG_KEY_URL=$(jq -r '.gpg_key_url' <<< "$moby_metadata")
+                    install -d -m 0755 /etc/apt/keyrings
+                    curl -fsSL "${DOCKER_GPG_KEY_URL}" -o /etc/apt/keyrings/docker.asc
+                    chmod a+r /etc/apt/keyrings/docker.asc
+                    printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] %s %s stable\n' \
+                        "$(dpkg --print-architecture)" "${DOCKER_REPO_URL}" \
+                        "$(. /etc/os-release && echo "${VERSION_CODENAME}")" \
+                        > /etc/apt/sources.list.d/docker.list
+                    apt-get update
+                fi
+                apt-get install -y \
+                    "docker-ce=${DOCKER_PACKAGE_VERSION}" \
+                    "docker-ce-cli=${DOCKER_PACKAGE_VERSION}" \
+                    containerd.io \
+                    docker-buildx-plugin
+                apt-mark hold docker-ce docker-ce-cli
+            else
+                moby_engine_version=$(apt-cache policy moby-engine | awk -v version="${MOBY_VERSION}-" '$1 ~ "^" version {print $1; exit}')
+                moby_cli_version=$(apt-cache policy moby-cli | awk -v version="${MOBY_VERSION}-" '$1 ~ "^" version {print $1; exit}')
+                apt-get install -y \
+                    "moby-engine=${moby_engine_version}" \
+                    "moby-cli=${moby_cli_version}" \
+                    moby-buildx
+            fi
         else
             apt-get install -y docker.io docker-buildx
         fi
@@ -80,6 +105,8 @@ write_component_version "DOCKER" ${docker_version::-1}
 if [[ $DISTRIBUTION == ubuntu* ]]; then
     if dpkg-query -W moby-engine &>/dev/null; then
         moby_version=$(dpkg-query -W -f='${Version}' moby-engine)
+    elif dpkg-query -W docker-ce &>/dev/null; then
+        moby_version=$(dpkg-query -W -f='${Version}' docker-ce)
     elif [[ $DISTRIBUTION == "ubuntu26.04" ]]; then
         moby_version=$(dpkg-query -W -f='${Version}' docker.io)
     else

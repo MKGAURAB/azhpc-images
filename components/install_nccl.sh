@@ -10,6 +10,8 @@ NCCL_SHA256=$(jq -r '.sha256 // empty' <<< $nccl_metadata)
 NCCL_RDMA_SHARP_REF=$(jq -r '.rdmasharpplugins.ref // .rdmasharpplugins.branch // empty' <<< $nccl_metadata)
 NCCL_RDMA_SHARP_COMMIT=$(jq -r '.rdmasharpplugins.commit' <<< $nccl_metadata)
 NCCL_SOURCE=$(jq -r '.source // "public"' <<< $nccl_metadata)
+NCCL_TESTS_REF=$(jq -r '.tests.ref // empty' <<< $nccl_metadata)
+NCCL_TESTS_COMMIT=$(jq -r '.tests.commit // empty' <<< $nccl_metadata)
 
 cuda_metadata=$(get_component_config "cuda")
 CUDA_DRIVER_VERSION=$(jq -r '.driver.version' <<< $cuda_metadata)
@@ -128,9 +130,18 @@ fi
 # Build the nccl tests
 source /etc/profile.d/modules.sh
 module load mpi/hpcx
-git clone https://github.com/NVIDIA/nccl-tests.git
+if [[ -n "$NCCL_TESTS_REF" ]]; then
+    git clone --branch "${NCCL_TESTS_REF}" https://github.com/NVIDIA/nccl-tests.git
+else
+    git clone https://github.com/NVIDIA/nccl-tests.git
+fi
 pushd nccl-tests
-write_repo_source_info "NCCL_TESTS" .
+if [[ -n "$NCCL_TESTS_COMMIT" ]]; then
+    git checkout "${NCCL_TESTS_COMMIT}"
+    write_repo_source_info "NCCL_TESTS" . --commit "${NCCL_TESTS_COMMIT}" --ref "${NCCL_TESTS_REF}"
+else
+    write_repo_source_info "NCCL_TESTS" .
+fi
 make MPI=1 MPI_HOME=${HPCX_MPI_DIR} CUDA_HOME=/usr/local/cuda
 popd
 mv nccl-tests /opt/.

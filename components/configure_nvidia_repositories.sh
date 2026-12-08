@@ -130,7 +130,11 @@ configure_nvidia_repositories() (
             repo_mode=dcgm_nccl
         fi
     fi
-    configure_cuda_online_repo "$cuda_distribution" "$cuda_architecture" "$repo_mode"
+    if apt_repos_preconfigured && [[ "$repo_mode" == public ]]; then
+        echo "APT sources preconfigured; not adding the online CUDA repository."
+    else
+        configure_cuda_online_repo "$cuda_distribution" "$cuda_architecture" "$repo_mode"
+    fi
     if [[ "$cuda_source" == private ]]; then
         install_local_repository cuda "$cuda_metadata"
     fi

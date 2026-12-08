@@ -13,6 +13,12 @@ if [[ "$DOCA_SOURCE" == "private" ]]; then
     DOCA_SHA256=$(jq -r '.sha256' <<< $doca_metadata)
     DOCA_FILE="$TOP_DIR/internal_bits/$DOCA_FILE"
     verify_checksum "$DOCA_FILE" "$DOCA_SHA256"
+elif [[ "$DOCA_SOURCE" == "public_repo" ]]; then
+    # The doca-host local-repo .deb is not published for every DOCA build, but
+    # the same build is served from NVIDIA's public DOCA APT repository.
+    DOCA_REPO_URL=$(jq -r '.repo_url' <<< $doca_metadata)
+    DOCA_GPG_KEY_URL=$(jq -r '.gpg_key_url' <<< $doca_metadata)
+    DOCA_PACKAGE_VERSION=$(jq -r '.package_version' <<< $doca_metadata)
 else
     DOCA_URL=$(jq -r '.url' <<< $doca_metadata)
     DOCA_SHA256=$(jq -r '.sha256' <<< $doca_metadata)
@@ -192,7 +198,16 @@ EOF
 }
 
 if [[ $DISTRIBUTION == *"ubuntu"* ]]; then
-    apt install -y "$(realpath "${DOCA_FILE}")"
+    if [[ "$DOCA_SOURCE" == "public_repo" ]]; then
+        if ! apt_repos_preconfigured; then
+            install -d -m 0755 /etc/apt/keyrings
+            curl -fsSL "${DOCA_GPG_KEY_URL}" | gpg --dearmor --yes -o /etc/apt/keyrings/doca-public.gpg
+            printf 'deb [signed-by=/etc/apt/keyrings/doca-public.gpg] %s ./\n' "${DOCA_REPO_URL}" \
+                > /etc/apt/sources.list.d/doca-public.list
+        fi
+    else
+        apt install -y "$(realpath "${DOCA_FILE}")"
+    fi
 
     # we prefer distro-shipped dkms and ignore the one from DOCA, unless there is evidence to the contrary
     cat > /etc/apt/preferences.d/doca-dkms-pin <<PIN
@@ -205,7 +220,11 @@ PIN
     if ! is_vr200_pinned_stack; then
         install_hpcx_doca_ofed_deps_apt_marker
     fi
-    apt-get -y install doca-ofed
+    if [[ "$DOCA_SOURCE" == "public_repo" ]]; then
+        apt-get -y install "doca-ofed=${DOCA_PACKAGE_VERSION}"
+    else
+        apt-get -y install doca-ofed
+    fi
     check_dkms_status mlnx-ofed-kernel iser isert srp
     if [[ "${DISTRIBUTION}" == "ubuntu26.04" &&
           "${ARCHITECTURE}" == "aarch64" ]]; then

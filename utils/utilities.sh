@@ -261,6 +261,13 @@ function is_vr200_pinned_stack {
     return 1
 }
 
+# Offline/mirror consumers (e.g. an image builder that serves a pre-populated
+# APT mirror of the same public repositories) set this so component scripts
+# install from the already-configured sources instead of adding online ones.
+function apt_repos_preconfigured {
+    [[ "${AZHPC_APT_REPOS_PRECONFIGURED:-0}" == "1" ]]
+}
+
 # Whether this SKU uses UCX as its MPI transport layer.
 # Backward-compatible: only "no_rdma" (NCv6) disables UCX.
 function sku_uses_ucx {

@@ -37,6 +37,12 @@ elif [[ $DISTRIBUTION == *"ubuntu"* ]]; then
     # APT-based NVIDIA driver installation for Ubuntu
     NVIDIA_DRIVER_VERSION=$(jq -r '.driver.version' <<< $nvidia_metadata)
     if [[ "$DISTRIBUTION" == "ubuntu26.04" && "$SKU" == "VR200" ]]; then
+        NVIDIA_PINNING_PACKAGE=$(jq -r '.driver.pinning_package // empty' <<< $nvidia_metadata)
+        if [[ -n "$NVIDIA_PINNING_PACKAGE" ]]; then
+            # Branch pin keeps later APT transactions on the R620 branch.
+            NVIDIA_PINNING_VERSION=$(jq -r '.driver.pinning_version // empty' <<< $nvidia_metadata)
+            apt-get install -y "${NVIDIA_PINNING_PACKAGE}${NVIDIA_PINNING_VERSION:+=${NVIDIA_PINNING_VERSION}}"
+        fi
         apt-get install -y \
             "nvidia-dkms-open=${NVIDIA_DRIVER_VERSION}" \
             "nvidia-headless-open=${NVIDIA_DRIVER_VERSION}" \
