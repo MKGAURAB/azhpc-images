@@ -201,8 +201,15 @@ if [[ $DISTRIBUTION == *"ubuntu"* ]]; then
     if [[ "$DOCA_SOURCE" == "public_repo" ]]; then
         if ! apt_repos_preconfigured; then
             install -d -m 0755 /etc/apt/keyrings
-            curl -fsSL "${DOCA_GPG_KEY_URL}" | gpg --dearmor --yes -o /etc/apt/keyrings/doca-public.gpg
-            printf 'deb [signed-by=/etc/apt/keyrings/doca-public.gpg] %s ./\n' "${DOCA_REPO_URL}" \
+            # The per-release doca_keyring.gpg is a binary keyring; apt reads it
+            # directly, and only an armored key needs the .asc suffix.
+            doca_keyring=/etc/apt/keyrings/doca-public.gpg
+            curl -fsSL -o "${doca_keyring}" "${DOCA_GPG_KEY_URL}"
+            if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "${doca_keyring}" 2>/dev/null; then
+                mv "${doca_keyring}" /etc/apt/keyrings/doca-public.asc
+                doca_keyring=/etc/apt/keyrings/doca-public.asc
+            fi
+            printf 'deb [signed-by=%s] %s ./\n' "${doca_keyring}" "${DOCA_REPO_URL}" \
                 > /etc/apt/sources.list.d/doca-public.list
         fi
     else
