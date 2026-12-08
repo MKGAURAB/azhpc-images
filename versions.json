@@ -58,6 +58,15 @@
         },
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "version": "3.3.3",
+                        "package_version": "3.3.3-036000",
+                        "source": "private",
+                        "repo_file": "doca-host_3.3.3-036000-26.01-ubuntu2604_arm64.deb",
+                        "sha256": "8f0a8c36030aa098459f7a4e47e486c36c41795920014719251a142b2ad08469"
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "version": "3.3.3",
@@ -470,6 +479,20 @@
         },
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "driver": {
+                            "version": "620.70.10-1ubuntu1",
+                            "major_version": "620",
+                            "source": "private",
+                            "repo_file": "nvidia-driver-local-repo-ubuntu2604-620.70.10_1.0-1_arm64.deb",
+                            "sha256": "5b5d21748a3b62b513ca1a1dbb1c8184e48e301e31d797d369a5ca11cacddb46"
+                        },
+                        "imex": {
+                            "version": "2.0.0.rel49-1"
+                        }
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "driver": {
@@ -655,6 +678,23 @@
         },
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "driver": {
+                            "version": "13.5",
+                            "package_version": "13.5.0-1",
+                            "distribution": "ubuntu2604",
+                            "source": "private",
+                            "repo_file": "cuda-repo-ubuntu2604-13-5-local_13.5.0-1_arm64.deb",
+                            "sha256": "328f18647d4b2c501742170298f5cce956c150b974813c3883fea397174ccc53"
+                        },
+                        "samples": {
+                            "version": "13.5",
+                            "commit": "0ec046d5e99d7214cc8e9fbac2cc1e66f3019878",
+                            "sha256": "71b53daea5605de8cf9405e3b44dbd2ef6d0bbb601de2336510e7ee336c4e224"
+                        }
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "driver": {
@@ -1008,6 +1048,16 @@
         },
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "version": "2.32.7-1+cuda13.5",
+                        "source": "public",
+                        "rdmasharpplugins": {
+                            "branch": "master",
+                            "commit": "7daa9c64a2c496804c1d7a9284ca55b699716036"
+                        }
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "version": "2.32.7-1+cuda13.5",
@@ -1024,6 +1074,13 @@
     "nvshmem": {
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "version": "3.8.0",
+                        "source": "private",
+                        "sha256": "97519fcb36fb1d49b561767b96fb1c9cb963732cf251f07556148d2f21676377"
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "version": "3.8.0",
@@ -1057,6 +1114,14 @@
         },
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "version": "0.11.0",
+                        "ref": "v0.11.0",
+                        "url": "https://github.com/NVIDIA/nvbandwidth",
+                        "commit": "201eaf7f25eda954d08a7c4fed9d8325e3c32ddf"
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "version": "0.11.0",
@@ -1092,6 +1157,11 @@
         },
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "version": "1:4.8.0-2"
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "version": "1:4.8.0-2"
@@ -1152,6 +1222,11 @@
     "moby": {
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "version": "29.7.2"
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "version": "29.7.2"
@@ -1177,6 +1252,11 @@
     "nvidia_container_toolkit": {
         "ubuntu26.04": {
             "aarch64": {
+                "baremetal_3p": {
+                    "nvidia_vr200": {
+                        "version": "1.19.1-1"
+                    }
+                },
                 "azure_vm_regular": {
                     "nvidia_vr200": {
                         "version": "1.19.1-1"
