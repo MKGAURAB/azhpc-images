@@ -34,7 +34,9 @@ else
     dnf install -y rpm-build rpmdevtools patchelf
 fi
 
-pushd /tmp
+NCCL_WORK_DIR="$(mktemp -d /var/tmp/kenji-nccl-build.XXXXXX)"
+trap 'rm -rf -- "$NCCL_WORK_DIR"' EXIT
+pushd "$NCCL_WORK_DIR"
 if [[ $DISTRIBUTION == "ubuntu26.04" ]]; then
     if [[ "$NCCL_SOURCE" == "private" ]]; then
         NCCL_REPO_FILE=$(jq -r '.repo_file' <<< $nccl_metadata)
@@ -89,8 +91,9 @@ else
     popd
 fi
 
-# Install the nccl rdma sharp plugin. Skip for non-IB SKUs (no DOCA-OFED, no SHARP, no GPUDirect RDMA)
-if [[ "$(sku_network_mode)" == "standard_ib" ]]; then
+# 3P VR200 uses Ethernet RoCE and has no IB SHARP fabric.
+if [[ "$(sku_network_mode)" == "standard_ib" ]] && \
+    ! { [[ "$DISTRIBUTION" == "ubuntu26.04" && "$SKU" == "VR200" && "${TARGET_NODE_TYPE:-}" == "baremetal_3p" ]]; }; then
     source /etc/profile.d/modules.sh
     module load mpi/hpcx
 
@@ -144,6 +147,9 @@ else
 fi
 make MPI=1 MPI_HOME=${HPCX_MPI_DIR} CUDA_HOME=/usr/local/cuda
 popd
+if is_vr200_pinned_stack; then
+    rm -rf -- /opt/nccl-tests
+fi
 mv nccl-tests /opt/.
 module unload mpi/hpcx
 popd
@@ -154,6 +160,4 @@ else
     write_component_version "NCCL" "$NCCL_VERSION"
 fi
 
-# Remove installation files
-rm -rf /tmp/${TARBALL}
-rm -rf /tmp/nccl-${NCCL_VERSION}
+# The invocation-owned build directory is removed by the EXIT trap.

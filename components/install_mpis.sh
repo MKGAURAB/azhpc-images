@@ -32,8 +32,11 @@ HPCX_FOLDER=$(basename $HPCX_DOWNLOAD_URL .tbz)
 download_and_verify ${HPCX_DOWNLOAD_URL} ${HPCX_SHA256}
 tar -xvf ${TARBALL}
 
-mv ${HPCX_FOLDER} ${INSTALL_PREFIX}
 HPCX_PATH=${INSTALL_PREFIX}/${HPCX_FOLDER}
+if is_vr200_pinned_stack; then
+    rm -rf -- "$HPCX_PATH"
+fi
+mv ${HPCX_FOLDER} ${INSTALL_PREFIX}
 if is_vr200_pinned_stack; then
     grep -q "^HPC-X v${HPCX_VERSION}$" "${HPCX_PATH}/VERSION"
     grep -q 'ucx-.* 1\.22\.0 ' "${HPCX_PATH}/VERSION"
@@ -194,6 +197,9 @@ setenv          OMPI_MCA_coll_ucc_enable 0
 setenv          OMPI_MCA_coll_hcoll_enable 0
 EXTRAS
 fi
+if is_vr200_pinned_stack; then
+    : > "${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION}"
+fi
 cat << EOF >> ${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION}
 #%Module 1.0
 #
@@ -204,10 +210,15 @@ module load ${HPCX_MODULE}
 ${HPCX_NON_UCX_EXTRAS}
 EOF
 
-ln -s ${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION} ${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix-${HPCX_VERSION}
-
-ln -s ${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION} ${MPI_MODULE_FILES_DIRECTORY}/hpcx
-ln -s ${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix-${HPCX_VERSION} ${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix
+if is_vr200_pinned_stack; then
+    ln -sfn "${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION}" "${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix-${HPCX_VERSION}"
+    ln -sfn "${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION}" "${MPI_MODULE_FILES_DIRECTORY}/hpcx"
+    ln -sfn "${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix-${HPCX_VERSION}" "${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix"
+else
+    ln -s ${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION} ${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix-${HPCX_VERSION}
+    ln -s ${MPI_MODULE_FILES_DIRECTORY}/hpcx-${HPCX_VERSION} ${MPI_MODULE_FILES_DIRECTORY}/hpcx
+    ln -s ${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix-${HPCX_VERSION} ${MPI_MODULE_FILES_DIRECTORY}/hpcx-pmix
+fi
 
 # Install MVAPICH
 # Skips:
